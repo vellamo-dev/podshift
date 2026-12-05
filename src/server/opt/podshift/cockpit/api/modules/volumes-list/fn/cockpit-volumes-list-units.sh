@@ -41,6 +41,7 @@ cockpit-volumes-list-units() {
     dir="$(cockpit-volumes-list-quadlet-dir)"
     mapfile -t units < <(printf '%s' "${ctrs}" | jq -r '[.[]? | (.Labels // {}) | objects | .PODMAN_SYSTEMD_UNIT // empty] | unique | .[] | select(. != "")' 2>/dev/null)
     tsv=""
+    # Each TSV unit-info row: append unit, state, display path and app
     while IFS= read -r info; do
         unit="${info%%$'\t'*}"
         info="${info#*$'\t'}"

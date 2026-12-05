@@ -35,6 +35,7 @@ list-install-items() {
     declare -F get-original-name >/dev/null || source "${DIR_21B219C1EDBF}/get-original-name.sh"
 
     {
+        # Each item in the source directory: print a rank, mtime and path for install order
         while IFS= read -r -d '' path; do
             name="$(get-original-name "${path}")"
             rank=9

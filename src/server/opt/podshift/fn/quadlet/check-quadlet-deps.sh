@@ -49,6 +49,7 @@ check-quadlet-deps() {
         return 1
     fi
 
+    # Each dependency from the Quadlet: fail if the secret or Quadlet is missing
     while IFS= read -r ref; do
         [[ -n "${ref}" ]] || continue
         [[ "${ref}" == plain:* ]] && continue

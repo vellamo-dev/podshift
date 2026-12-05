@@ -74,6 +74,7 @@ podshift-qdl-validate() {
     declare -F list-install-items >/dev/null || source "${DIR_8F4C2E6A1D9B}/../quadlet/list-install-items.sh"
     mapfile -t files < <(list-install-items "${queue_dir}")
 
+    # Each dropped file: validate it and move it to source, rejected, or trash
     for file in "${files[@]}"; do
         [[ -f "${file}" ]] || continue
         # Drop the collision suffix (app.container.1698400000123456789) and the drop ID of a zip.

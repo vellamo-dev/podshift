@@ -20,6 +20,7 @@ is-port-in-ss-list() {
     ss_output="${1:-}"
     port="${2:-}"
     [[ -n "${port}" ]] || return 1
+    # Each ss output row: return success when the local address uses this port
     while read -r state recv_q send_q local_address rest; do
         [[ "${local_address}" == *":${port}" ]] && return 0
     done <<<"${ss_output}"

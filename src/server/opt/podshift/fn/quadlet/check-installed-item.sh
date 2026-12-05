@@ -62,6 +62,7 @@ check-installed-item() {
         new_names="$(find "${item}" -mindepth 1 -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort)"
         old_names="$(find "${app_dir}" -mindepth 1 -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort)"
         if [[ "${new_names}" == "${old_names}" ]]; then
+            # Each new file name in the app: fail if a different file is already installed
             while IFS= read -r name; do
                 [[ -n "${name}" ]] || continue
                 if ! is-same-installed-file "${item}/${name}" "${app_dir}/${name}"; then
@@ -75,6 +76,7 @@ check-installed-item() {
         return 1
     fi
 
+    # Each file being installed: fail if a Quadlet of that name is already installed
     while IFS= read -r file; do
         [[ -n "${file}" ]] || continue
         name="$(basename "${file}")"

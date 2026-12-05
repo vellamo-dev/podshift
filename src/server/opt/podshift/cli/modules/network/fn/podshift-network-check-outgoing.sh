@@ -41,6 +41,7 @@ podshift-network-check-outgoing() {
     reachable=0
     # shellcheck source=../../../../fn/network/is-host-reachable.sh
     declare -F is-host-reachable >/dev/null || source "${DIR_F774BB5C7268}/../../../../fn/network/is-host-reachable.sh"
+    # Each registry host: print OK or FAIL and count the reachable hosts
     for host in "${hosts[@]}"; do
         if is-host-reachable "${host}"; then
             echo "    ${host}  OK"

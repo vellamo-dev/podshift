@@ -30,6 +30,7 @@ cockpit-health-check-run() {
     # shellcheck source=../../../../../cli/modules/health-check/fn/health-result.sh
     declare -F health-result >/dev/null || source "${cli_dir}/fn/health-result.sh"
     caller="$(health-caller)"
+    # Each health-check script under checks/*/: run it and record the TSV result
     for script in "${cli_dir}/checks"/*/*.sh; do
         [[ -f "${script}" ]] || continue
         group="$(basename "$(dirname "${script}")")"

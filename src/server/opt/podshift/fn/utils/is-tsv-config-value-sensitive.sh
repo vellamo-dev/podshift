@@ -25,6 +25,7 @@ is-tsv-config-value-sensitive() {
     local value rules line pattern
     value="${1-}"
     rules="${2-}"
+    # Each value rule: return success when the config value matches that pattern
     while IFS= read -r line; do
         [[ "${line}" == "value "* ]] || continue
         pattern="${line#value }"

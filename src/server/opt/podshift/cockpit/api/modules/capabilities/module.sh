@@ -33,6 +33,7 @@ cockpit-module-capabilities() {
     fields="$(cockpit-dispatch-action all-fields)" || return 1
     collected=""
     count=0
+    # Each TSV action row: read the action, directory and realm for the capability list
     while IFS= read -r line; do
         [[ -n "${line}" ]] || return 1
         # Fields: action, function, directory, realm.

@@ -22,6 +22,7 @@ selinux-config-is-enforcing() {
     local config line
     config="${1}"
     [[ -f "${config}" ]] || return 1
+    # Each line of the SELinux config: return whether SELINUX=enforcing is set
     while IFS= read -r line || [[ -n "${line}" ]]; do
         if [[ "${line}" == SELINUXTYPE=* ]]; then
             continue

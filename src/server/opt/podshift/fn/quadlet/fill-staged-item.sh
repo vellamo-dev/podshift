@@ -36,6 +36,7 @@ fill-staged-item() {
 
     mapfile -t files < <(find "${item}" -type f | LC_ALL=C sort)
 
+    # Each staged Quadlet file: replace ${TSV_*} placeholders with their values
     for file in "${files[@]}"; do
         if ! fill-tsv-vars "${file}"; then
             logger -t podshift-qdl-install -p err "failed to fill variables in $(basename "${file}")"
@@ -44,6 +45,7 @@ fill-staged-item() {
     done
 
     left=0
+    # Each staged Quadlet file: report leftover TSV variables that still have no value
     for file in "${files[@]}"; do
         if is-tsv-var-used "${file}"; then
             names="$(list-tsv-vars "${file}" | tr '\n' ' ')"

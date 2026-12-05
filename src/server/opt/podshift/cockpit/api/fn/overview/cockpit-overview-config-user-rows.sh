@@ -55,13 +55,16 @@ cockpit-overview-config-user-rows() {
         }
         END {
             n = 0
+            # Each leftover user-config key: collect it when it has a value
             for (k in last) {
                 if (is_builtin(k)) continue
                 if (last[k] == "") continue
                 n++
                 keys[n] = k
             }
+            # Each collected key: compare it with later keys to sort them by name
             for (i = 1; i <= n; i++) {
+                # Each later key: swap it with the current key when it sorts earlier
                 for (j = i + 1; j <= n; j++) {
                     if (keys[j] < keys[i]) {
                         t = keys[i]; keys[i] = keys[j]; keys[j] = t
@@ -69,6 +72,7 @@ cockpit-overview-config-user-rows() {
                 }
             }
             printf "["
+            # Each sorted key: emit an id, label and value object in the JSON array
             for (i = 1; i <= n; i++) {
                 k = keys[i]
                 v = last[k]

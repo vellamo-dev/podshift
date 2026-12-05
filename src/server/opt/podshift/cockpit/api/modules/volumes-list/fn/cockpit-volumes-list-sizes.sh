@@ -31,6 +31,7 @@ cockpit-volumes-list-sizes() {
     [[ -n "${vols}" ]] || vols='[]'
     tsv=""
     start="${SECONDS}"
+    # Each volume name and path: measure its size while the five-second budget remains
     while IFS=$'\t' read -r name path; do
         [[ -n "${name}" && -n "${path}" ]] || continue
         left=$(( 5 - (SECONDS - start) ))

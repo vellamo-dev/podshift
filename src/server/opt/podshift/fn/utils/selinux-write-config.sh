@@ -28,6 +28,7 @@ selinux-write-config() {
         echo "The file ${config} was not found." >&2
         return 1
     fi
+    # Each line of the SELinux config: keep SELINUXTYPE, and write SELINUX=enforcing
     while IFS= read -r line || [[ -n "${line}" ]]; do
         if [[ "${line}" == SELINUXTYPE=* ]]; then
             printf '%s\n' "${line}"

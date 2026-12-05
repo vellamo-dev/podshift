@@ -44,6 +44,7 @@ podshift-quadlet-rm() {
     name=""
     volumes=0
     yes=0
+    # Each argument: set --volumes or --yes, or take the Quadlet name
     while (( $# > 0 )); do
         case "${1}" in
             --volumes) volumes=1 ;;

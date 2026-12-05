@@ -38,6 +38,7 @@ cockpit-quadlets-descriptions() {
     # shellcheck source=./cockpit-quadlets-unit-description.sh
     declare -F cockpit-quadlets-unit-description >/dev/null || source "${DIR_93745BC220DC}/cockpit-quadlets-unit-description.sh"
     pairs=()
+    # Each Quadlet path from the JSON list: pair it with its unit description
     while IFS= read -r path; do
         [[ -n "${path}" ]] || continue
         pairs+=("${path}" "$(cockpit-quadlets-unit-description "${path}")")

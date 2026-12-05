@@ -35,6 +35,7 @@ cockpit-container-inspect-each() {
     fi
     parts=()
     err="$(mktemp 2>/dev/null)" || err="/dev/null"
+    # Each container id: inspect it and keep the JSON, or log a warning
     for id in "${ids[@]}"; do
         if one="$("${runner}" container inspect -- "${id}" 2>"${err}")" && [[ -n "${one}" ]]; then
             parts+=("${one}")

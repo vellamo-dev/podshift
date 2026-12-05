@@ -29,6 +29,7 @@ cockpit-networks-quadlet-name() {
     [[ -n "${base}" ]] || return 1
     section=""
     name=""
+    # Each Quadlet line: take NetworkName from the [Network] section
     while IFS= read -r line || [[ -n "${line}" ]]; do
         line="${line%$'\r'}"
         line="${line#"${line%%[![:space:]]*}"}"

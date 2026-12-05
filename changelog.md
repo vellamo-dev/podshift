@@ -2,6 +2,10 @@
 
 Changelog history. To see the latest changes, please check the [podshift.spec](./podshift.spec)
 
+## Mon Nov 23 2026 - 0.26.1
+- Quadlet removal: reset the failed state of removed units, so a unit killed on stop no longer shows as failed
+- Tests: remove-item checks that reset-failed runs for each removed unit after podman quadlet rm
+
 ## Sat Nov 21 2026 - 0.26.0
 - Code improvements: Cockpit API args go on stdin, static module dispatch, faster lists with one systemctl call
 - Code improvements: drop bundle size and file count limits, health check timeouts stop their unit

@@ -67,6 +67,7 @@ cockpit-dispatch-action() {
     base="${DIR_B6B2B07AEA96%/*}/modules"
     collected=""
     found=""
+    # Each action table entry: list it, or resolve the matching module fields
     for entry in "${table[@]}"; do
         name="${entry%% *}"
         realm="${entry#* }"

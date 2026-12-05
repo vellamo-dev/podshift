@@ -106,6 +106,7 @@ cockpit-run-module() {
         reader=$!
         prod=""
         waited=0
+        # Up to 50 short waits: stop when the leader pid is written, or both helpers have exited
         while (( waited < 50 )); do
             if [[ -s "${work}/leader" ]]; then
                 prod="$(head -n 1 "${work}/leader")"
@@ -129,6 +130,7 @@ cockpit-run-module() {
         watchdog=$!
         timed_out=0
         oversized=0
+        # While the reader is still running: watch for a timeout and then stop waiting
         while kill -0 "${reader}" 2>/dev/null; do
             if [[ -s "${work}/timed_out" ]] || (( SECONDS >= deadline )); then
                 timed_out=1

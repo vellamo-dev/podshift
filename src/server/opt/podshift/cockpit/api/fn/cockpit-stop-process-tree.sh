@@ -33,9 +33,11 @@ cockpit-stop-process-tree() {
     fi
     queue=("${root}")
     guard=0
+    # Up to 30 scans of the process list: add child pids until the tree stops growing
     while (( guard < 30 )); do
         guard=$((guard + 1))
         found=0
+        # Each pid and ppid from ps: enqueue the pid when its parent is already in the tree
         while read -r pid ppid; do
             pid="${pid//[[:space:]]/}"
             ppid="${ppid//[[:space:]]/}"
@@ -46,11 +48,13 @@ cockpit-stop-process-tree() {
                 ''|*[!0123456789]*) continue ;;
             esac
             member=0
+            # Each pid already in the tree: set member when it matches this parent
             for ch in "${queue[@]}"; do
                 [[ "${ch}" == "${ppid}" ]] && member=1
             done
             [[ "${member}" -eq 1 ]] || continue
             member=0
+            # Each pid already in the tree: set member when this child is already queued
             for ch in "${queue[@]}"; do
                 [[ "${ch}" == "${pid}" ]] && member=1
             done
@@ -66,15 +70,18 @@ cockpit-stop-process-tree() {
         kill -TERM -- "-${pgid}" 2>/dev/null || true
     fi
     rest=${#queue[@]}
+    # Each queued pid, last first: send SIGTERM
     while (( rest > 0 )); do
         rest=$((rest - 1))
         kill -TERM "${queue[${rest}]}" 2>/dev/null || true
     done
     sleep 0.2
     guard=0
+    # Up to 10 further scans: wait and collect children that appeared after SIGTERM
     while (( guard < 10 )); do
         guard=$((guard + 1))
         found=0
+        # Each pid and ppid from ps: enqueue a remaining child still in the tree
         while read -r pid ppid; do
             pid="${pid//[[:space:]]/}"
             ppid="${ppid//[[:space:]]/}"
@@ -85,11 +92,13 @@ cockpit-stop-process-tree() {
                 ''|*[!0123456789]*) continue ;;
             esac
             member=0
+            # Each pid already in the tree: set member when it matches this parent
             for ch in "${queue[@]}"; do
                 [[ "${ch}" == "${ppid}" ]] && member=1
             done
             [[ "${member}" -eq 1 ]] || continue
             member=0
+            # Each pid already in the tree: set member when this child is already queued
             for ch in "${queue[@]}"; do
                 [[ "${ch}" == "${pid}" ]] && member=1
             done
@@ -101,6 +110,7 @@ cockpit-stop-process-tree() {
         [[ "${found}" -eq 1 ]] || break
     done
     rest=${#queue[@]}
+    # Each queued pid, last first: send SIGKILL
     while (( rest > 0 )); do
         rest=$((rest - 1))
         kill -KILL "${queue[${rest}]}" 2>/dev/null || true

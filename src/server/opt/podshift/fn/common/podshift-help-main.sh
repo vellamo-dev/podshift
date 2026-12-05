@@ -27,6 +27,7 @@ podshift-help-main() {
     local -a rows=()
     base="${DIR_7D1B405CEB8B}/../.."
     [[ -f "${base}/doc/help/podshift.txt" ]] || { echo "Missing help file: ${base}/doc/help/podshift.txt" >&2; return 1; }
+    # Each module main.sh and shortcut script: collect its command name, realm and description
     for file in "${base}"/cli/modules/*/main.sh "${base}"/shortcuts/root/*.sh "${base}"/shortcuts/rootless/*.sh; do
         [[ -f "${file}" ]] || continue
         case "${file}" in
@@ -43,18 +44,21 @@ podshift-help-main() {
         desc="${desc%.}."
         rows+=("${realm:-any}"$'\t'"${name}"$'\t'"${desc}")
     done
+    # Each line of the help template: print it, or expand {{commands}} into the groups
     while IFS= read -r line; do
         if [[ "${line}" != "{{commands}}" ]]; then
             printf '%s\n' "${line}"
             continue
         fi
         first=1
+        # Each command group (any, podshift, root): print its heading and matching commands
         for group in any podshift root; do
             case "${group}" in
                 any)      heading="Run as root or podshift:" ;;
                 podshift) heading="Run as podshift:" ;;
                 root)     heading="Run as root:" ;;
             esac
+            # Each collected command: print it under this group when the realm matches
             while IFS=$'\t' read -r realm name desc; do
                 [[ "${realm}" == "${group}" ]] || continue
                 if [[ -n "${heading}" ]]; then

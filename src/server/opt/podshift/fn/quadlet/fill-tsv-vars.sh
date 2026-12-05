@@ -35,6 +35,7 @@ fill-tsv-vars() {
     out=""
     changed=""
     re='\$\{(TSV_[A-Z0-9_]+)\}'
+    # Each ${TSV_*} placeholder in the file: replace it with the variable's value when set
     while [[ "${rest}" =~ ${re} ]]; do
         match="${BASH_REMATCH[0]}"
         name="${BASH_REMATCH[1]}"

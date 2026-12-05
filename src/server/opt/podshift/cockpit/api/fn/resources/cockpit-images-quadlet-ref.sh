@@ -26,6 +26,7 @@ cockpit-images-quadlet-ref() {
     section=""
     image=""
     tag=""
+    # Each Quadlet line: take Image or ImageTag from the [Image] section
     while IFS= read -r line || [[ -n "${line}" ]]; do
         line="${line%$'\r'}"
         line="${line#"${line%%[![:space:]]*}"}"

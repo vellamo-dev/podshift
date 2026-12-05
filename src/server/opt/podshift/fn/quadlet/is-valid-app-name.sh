@@ -41,6 +41,7 @@ is-valid-app-name() {
         [${first}]) ;;
         *) return 1 ;;
     esac
+    # Each reserved suffix such as .container or .zip: reject the name when it ends with it
     for suffix in .artifact .build .container .image .kube .network .pod .volume .quadlets .qdl-bundle .zip; do
         [[ "${name}" == *"${suffix}" ]] && return 1
     done

@@ -44,12 +44,14 @@ load-podshift-conf-nw() {
 
     # Export TSV_NW1..8.
     n=1
+    # Each detected IP line: export it as TSV_NW1, TSV_NW2, and so on, up to eight
     while IFS= read -r line; do
         [[ -n "${line}" ]] || continue
         [[ ${n} -le 8 ]] || break
         export "TSV_NW${n}=${line}"
         n=$((n + 1))
     done <<<"${ips}"
+    # Each remaining TSV_NW slot up to 8: unset it so a stale address cannot leak
     for (( i = n; i <= 8; i++ )); do
         unset "TSV_NW${i}"
     done

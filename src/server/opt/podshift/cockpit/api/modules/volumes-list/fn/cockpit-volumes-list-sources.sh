@@ -57,6 +57,7 @@ cockpit-volumes-list-sources() {
     fi
     tsv=""
     i=0
+    # Each TSV unit-info row: append volume name, unit, state, display path and app
     while IFS= read -r info; do
         info="${info#*$'\t'}"
         state="${info%%$'\t'*}"

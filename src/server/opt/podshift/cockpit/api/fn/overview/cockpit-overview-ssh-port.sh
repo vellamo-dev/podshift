@@ -28,7 +28,9 @@ cockpit-overview-ssh-port() {
         tolower($1) == "port" && $2 ~ /^[0-9]+$/ { if (!seen[$2]++) ports[++n] = $2 + 0 }
         END {
             if (n == 0) exit 1
+            # Each collected SSH port: compare it with later ports to sort them
             for (i = 1; i <= n; i++) {
+                # Each later port: swap it with the current port when it is smaller
                 for (j = i + 1; j <= n; j++) {
                     if (ports[j] < ports[i]) {
                         t = ports[i]; ports[i] = ports[j]; ports[j] = t
@@ -36,6 +38,7 @@ cockpit-overview-ssh-port() {
                 }
             }
             out = ports[1]
+            # Each remaining sorted port: append it to the comma-separated list
             for (i = 2; i <= n; i++) out = out ", " ports[i]
             print out
         }

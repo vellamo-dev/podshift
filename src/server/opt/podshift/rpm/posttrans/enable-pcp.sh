@@ -41,6 +41,7 @@ enable-pcp() {
     declare -F print-step-ok >/dev/null || source "${DIR_336F791ABB4F}/../../fn/utils/print-step-ok.sh"
     print-step-header "${step_tag}" "Enabling and starting PCP metrics and Cockpit..."
 
+    # Each of pmcd, pmlogger and cockpit.socket: enable it when it is not already enabled
     for service in pmcd pmlogger cockpit.socket; do
         if systemctl is-enabled --quiet "${service}" 2>/dev/null; then
             echo -e "\t${service}: already enabled"

@@ -26,6 +26,7 @@ fi
 health-check-pipeline-units() {
     local unit bad
     bad=""
+    # Each pipeline unit: append a note when it is not enabled or not active
     for unit in podshift-drop.path podshift-drop-safety.timer podshift-qdl-validate.path podshift-qdl-install.path podshift-qdl-remove.path; do
         if ! systemctl --user is-enabled --quiet "${unit}" 2>/dev/null; then
             bad+="${bad:+, }${unit} not enabled"

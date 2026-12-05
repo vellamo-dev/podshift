@@ -46,6 +46,7 @@ podshift-network-set-initializer-menu() {
     fi
 
     echo "Detected initializers:"
+    # Each detected initializer: print a numbered row with its label
     for i in "${!values[@]}"; do
         echo "  $((i + 1)). ${labels[$i]}"
     done

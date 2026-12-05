@@ -56,6 +56,7 @@ podshift-qdl-remove() {
 
     # shellcheck source=../quadlet/remove-item.sh
     declare -F remove-item >/dev/null || source "${DIR_78921DCB7A73}/../quadlet/remove-item.sh"
+    # Each queued remove target: take its request file and start the removal
     for target in "${files[@]}"; do
         file="${queue_dir}/${target}"
         marker="${queue_dir}/.removing.${target}"

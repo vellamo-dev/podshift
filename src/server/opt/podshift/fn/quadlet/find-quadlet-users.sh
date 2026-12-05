@@ -40,9 +40,11 @@ find-quadlet-users() {
     # shellcheck source=./list-quadlet-deps.sh
     declare -F list-quadlet-deps >/dev/null || source "${DIR_5C20882F6BA5}/list-quadlet-deps.sh"
     found=""
+    # Each installed Quadlet file except the one being removed: look at its dependencies
     while IFS= read -r file; do
         [[ -n "${file}" ]] || continue
         [[ "${file}" == "${skip}" || "${file}" == "${skip}/"* ]] && continue
+        # Each dependency of that file: record the file when it refers to a name being removed
         while IFS= read -r ref; do
             ref="${ref#plain:}"
             if [[ " ${names[*]} " == *" ${ref} "* ]]; then

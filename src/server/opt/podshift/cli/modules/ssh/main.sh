@@ -33,6 +33,7 @@ podshift-ssh-port() {
     port=""
     force=0
 
+    # Each argument: accept port 22 or 1022, or --force, or reject anything else
     for arg in "$@"; do
         case "${arg}" in
             22|1022) port="${arg}" ;;

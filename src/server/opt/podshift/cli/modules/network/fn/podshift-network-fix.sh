@@ -96,6 +96,7 @@ podshift-network-fix() {
     # Fixable: several devices carry an IP address, so the main one is ambiguous.
     # shellcheck source=../../../../fn/network/nw-list-devices.sh
     declare -F nw-list-devices >/dev/null || source "${DIR_902E18331DFD}/../../../../fn/network/nw-list-devices.sh"
+    # Each network device: keep it when it has an IPv4 address
     while IFS= read -r d; do
         [[ -n "$(ip -4 -o addr show dev "${d}" 2>/dev/null)" ]] && ip_devices+=("${d}")
     done < <(nw-list-devices)

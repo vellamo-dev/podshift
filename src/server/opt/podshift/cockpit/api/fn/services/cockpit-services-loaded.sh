@@ -44,6 +44,7 @@ cockpit-services-loaded() {
                     unit = f[2]
                 } else {
                     u = unit
+                    # While the unit token has a leading junk character: strip it until a name remains
                     while (u != "" && u !~ /^[A-Za-z0-9_@.\-]/)
                         u = substr(u, 2)
                     if (u ~ /[.]service$/)

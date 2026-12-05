@@ -32,6 +32,7 @@ health-render-json() {
 
     printf '{'
     prev_group=""
+    # Each TSV health-check result: emit a JSON object, opening a new group array as needed
     while IFS=$'\t' read -r group id title status detail; do
         if [[ -z "${prev_group}" ]]; then
             printf '%s:[' "$(json-q "${group}")"

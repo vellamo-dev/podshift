@@ -15,6 +15,7 @@
 # @exitcode: 0 always.
 nw-list-devices() {
     local dev
+    # Each name under /sys/class/net: print it when it is not the loopback device
     while IFS= read -r dev; do
         [[ -n "${dev}" && "${dev}" != "lo" ]] && echo "${dev}"
     done < <(ls /sys/class/net/ 2>/dev/null)

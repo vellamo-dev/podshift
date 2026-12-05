@@ -74,6 +74,7 @@ cockpit-module-service-logs() {
             '{unit: $unit, found: true, readable: false, error: "JOURNAL_UNREADABLE"} + (if $reason == "" then {} else {reason: $reason} end) + {entries: []}'
         return
     fi
+    # Each shrinking entry cap from 100 to 1: return the unit log when it fits 128 KiB
     for max in 100 50 25 10 1; do
         result="$(printf '%s\n' "${out}" | cockpit-services-log-entries "${unit}" "${max}")" || return 1
         bytes="$(printf '%s\n' "${result}" | LC_ALL=C wc -c | tr -d '[:space:]')"

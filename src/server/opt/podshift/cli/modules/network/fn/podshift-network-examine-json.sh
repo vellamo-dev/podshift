@@ -49,6 +49,7 @@ podshift-network-examine-json() {
     printf ',"mode":%s' "$(json-q "${mode}")"
     printf ',"ips":['
     n=0
+    # Each detected IP line: emit it as a JSON string in the address array
     while IFS= read -r line; do
         [[ -n "${line}" ]] || continue
         [[ ${n} -gt 0 ]] && printf ','

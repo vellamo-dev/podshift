@@ -41,6 +41,7 @@ wait-for-tools() {
 
     # Otherwise wait and check periodically.
     echo -e "\nWaiting for tools to become available..."
+    # Until the retry limit: wait three seconds and test again whether every tool is on PATH
     while [ "${count}" -lt "${max_tries}" ]; do
         sleep 3
         count=$((count + 1))

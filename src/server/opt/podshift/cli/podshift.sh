@@ -30,6 +30,7 @@ podshift-user() {
 # @exitcode: 0 always.
 podshift-realm() {
     local link target
+    # Each /usr/bin and /usr/sbin symlink of the command: print root or podshift from its target
     for link in "/usr/bin/${1}" "/usr/sbin/${1}"; do
         [[ -L "${link}" ]] || continue
         target="$(readlink "${link}")"

@@ -45,9 +45,11 @@ cockpit-contract-failing-args() {
         end
     ' 2>/dev/null)" || return 1
     failing=()
+    # Each listed property name: add it to the failing keys
     while IFS= read -r key; do
         [[ -n "${key}" ]] && failing+=("${key}")
     done <<< "${names}"
+    # Each contract property present on the value: add the key when validation fails
     while IFS= read -r key; do
         [[ -n "${key}" ]] || continue
         sub="$(jq -n -c --slurpfile c <(printf '%s' "${contract}") --arg k "${key}" '$c[0].properties[$k]' 2>/dev/null)" || continue

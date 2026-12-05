@@ -72,6 +72,7 @@ cockpit-module-quadlet-remove() {
             ;;
     esac
     names=()
+    # Each listed Quadlet file path: keep the basename for the in-use check
     while IFS= read -r file; do
         [[ -z "${file}" ]] || names+=("${file##*/}")
     done <<<"${listed}"

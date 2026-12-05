@@ -63,6 +63,7 @@ cockpit-module-quadlet-install-log() {
         return
     fi
     out="$(printf '%s\n' "${out}" | cockpit-install-log-filter)" || return 1
+    # Each shrinking entry cap from 100 to 1: return the install log when it fits 128 KiB
     for max in 100 50 25 10 1; do
         result="$(printf '%s\n' "${out}" | cockpit-services-log-entries install-log "${max}" | jq -c '{readable: true, entries: .entries}')" || return 1
         bytes="$(printf '%s\n' "${result}" | LC_ALL=C wc -c | tr -d '[:space:]')"

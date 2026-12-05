@@ -30,8 +30,10 @@ is-tsv-config-name-sensitive() {
     IFS='_' read -r -a words <<< "${rest}"
     [[ "${#words[@]}" -gt 0 ]] || return 1
     previous=""
+    # Each word of the config name: test it against the sensitivity rules
     for word in "${words[@]}"; do
         [[ -n "${word}" ]] || continue
+        # Each sensitivity rule: return success when this word matches a word or pattern rule
         while IFS= read -r line; do
             kind="${line%% *}"
             rule="${line#* }"

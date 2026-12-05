@@ -56,6 +56,7 @@ enable-start-user-services() {
     apply-user-preset
     # shellcheck source=../utils/start-user-unit.sh
     declare -F start-user-unit >/dev/null || source "${DIR_1E4A9B7C3D6F}/../utils/start-user-unit.sh"
+    # Each user unit in the list: start it for the podshift user
     for unit in "${units[@]}"; do
         start-user-unit "${unit}"
     done

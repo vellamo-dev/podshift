@@ -19,6 +19,7 @@ is-ssh-port-custom() {
     local sshd_output allowed line port
     sshd_output="${1:-}"
     allowed=" ${2:-} "
+    # Each sshd -T line: return success when a Port value is not in the allowed list
     while IFS= read -r line; do
         # sshd -T emits keywords in mixed case (Port, PasswordAuthentication): lowercase for a case-insensitive match.
         line="${line,,}"

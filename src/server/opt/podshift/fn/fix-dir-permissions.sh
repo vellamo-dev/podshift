@@ -17,6 +17,7 @@ fix-dir-permissions() {
     local path_file_dirs_list
     path_file_dirs_list=/opt/podshift/conf/restorecon-dirs
     if [ -f "${path_file_dirs_list}" ]; then
+        # Each directory in the list: run restorecon on it when the path exists
         cat "${path_file_dirs_list}" | while read -r dir; do
             [ -n "$dir" ] && [ -e "/$dir" ] && restorecon -Rv "/$dir" 2>/dev/null || :
         done

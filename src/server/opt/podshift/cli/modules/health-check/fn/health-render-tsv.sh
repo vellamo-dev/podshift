@@ -23,6 +23,7 @@ health-render-tsv() {
     verdict_line="${2}"
     caller="${3}"
 
+    # Each TSV health-check result: print id, group, status and detail as one TSV line
     while IFS=$'\t' read -r group id title status detail; do
         printf '%s\t%s\t%s\t%s\n' "${id}" "${group}" "${status}" "${detail}"
     done <<< "${results}"

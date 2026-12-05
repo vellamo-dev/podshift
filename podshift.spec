@@ -1,5 +1,5 @@
 Name: podshift
-Version: 0.27.0
+Version: 0.27.1
 Release: 1%{?dist}
 Group: PodShift
 Summary: Lightweight CD Orchestration
@@ -63,6 +63,9 @@ wait
 
 
 %changelog
+* Sat Dec 05 2026 Vellamo Dev <no-email@vellamo.fyi> - 0.27.1
+- Add a comment to every loop
+
 * Thu Nov 26 2026 Vellamo Dev <no-email@vellamo.fyi> - 0.27.0
 - Security: a server install turns on automatic security updates (dnf5-plugin-automatic, security only, no reboot)
 - Health check and precheck report whether automatic security updates are on
@@ -70,6 +73,3 @@ wait
 * Wed Nov 25 2026 Vellamo Dev <no-email@vellamo.fyi> - 0.26.2
 - Documentation: keep 3 entries in the spec %changelog; moved 0.25.3, 0.25.2 and 0.25.1 into changelog.md
 
-* Mon Nov 23 2026 Vellamo Dev <no-email@vellamo.fyi> - 0.26.1
-- Quadlet removal: reset the failed state of removed units, so a unit killed on stop no longer shows as failed
-- Tests: remove-item checks that reset-failed runs for each removed unit after podman quadlet rm

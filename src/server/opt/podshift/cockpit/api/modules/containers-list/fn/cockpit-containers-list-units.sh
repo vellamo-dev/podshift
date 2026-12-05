@@ -41,6 +41,7 @@ cockpit-containers-list-units() {
     dir="$(cockpit-containers-list-quadlet-dir)"
     mapfile -t units < <(printf '%s' "${ctrs}" | jq -r '[.[]? | (.Labels // {}) | objects | .PODMAN_SYSTEMD_UNIT // empty] | unique | .[] | select(. != "")' 2>/dev/null)
     tsv=""
+    # Each TSV unit-info row: add the unit, state and Quadlet file to the list
     while IFS= read -r info; do
         unit="${info%%$'\t'*}"
         info="${info#*$'\t'}"

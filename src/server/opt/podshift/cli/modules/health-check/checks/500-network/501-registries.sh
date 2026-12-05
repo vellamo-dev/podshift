@@ -38,6 +38,7 @@ health-check-registries() {
     reachable=0
     # shellcheck source=../../../../../fn/network/is-host-reachable.sh
     declare -F is-host-reachable >/dev/null || source "${DIR_DFD0C854B24E}/../../../../../fn/network/is-host-reachable.sh"
+    # Each registry host from PODSHIFT_REGISTRIES: count it when the host is reachable
     for host in "${hosts[@]}"; do
         is-host-reachable "${host}" && reachable=$((reachable + 1))
     done

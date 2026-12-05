@@ -24,6 +24,7 @@ podshift-network-set() {
     force=0
     known=1
 
+    # Each argument: set the device or initializer, or turn on --force
     while [[ $# -gt 0 ]]; do
         case "${1}" in
             --device)      key="PODSHIFT_NW_DEVICE";      value="${2:-}"; [[ -n "${2:-}" ]] && shift ;;

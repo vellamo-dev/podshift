@@ -30,6 +30,7 @@ get-quadlet-ini() {
         return 1
     fi
     number=0; current=""; found=""; continued=""; result=""; list=$'\n'
+    # Each Quadlet line: collect section or key names, or the value of a requested key
     while IFS= read -r line || [[ -n "${line}" ]]; do
         number=$(( number + 1 ))
         line="${line#"${line%%[![:space:]]*}"}"

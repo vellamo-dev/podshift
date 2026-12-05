@@ -71,10 +71,12 @@ cockpit-networks-list-sources() {
     fi
     dir="$(cockpit-networks-list-user-unit-dir)"
     if [[ -n "${dir}" && -d "${dir}" ]]; then
+        # Each unit file path: read it when it contains network create
         while IFS= read -r file; do
             [[ -n "${file}" && -r "${file}" ]] || continue
             text="$(cat -- "${file}" 2>/dev/null)" || continue
             [[ "${text}" == *"network create"* ]] || continue
+            # Each network name from that unit file: record it as a unit source
             while IFS= read -r name; do
                 [[ -n "${name}" ]] || continue
                 kinds+=("unit")
@@ -86,11 +88,13 @@ cockpit-networks-list-sources() {
         done < <(find -P "${dir}" -maxdepth 1 -type f -name '*.service' ! -name '.*' 2>/dev/null | LC_ALL=C sort)
     fi
     states=()
+    # Each TSV unit-info row: keep the ActiveState for that unit
     while IFS= read -r info; do
         info="${info#*$'\t'}"
         states+=("${info%%$'\t'*}")
     done < <(cockpit-units-info cockpit-networks-list-systemctl "${units[@]}")
     tsv=""
+    # Each collected network: append kind, name, unit, state, path and app as TSV
     for (( i = 0; i < ${#names[@]}; i++ )); do
         tsv+="${kinds[i]}"$'\t'"${names[i]}"$'\t'"${units[i]}"$'\t'"${states[i]-}"
         tsv+=$'\t'"$(cockpit-networks-list-display-path "${files[i]}")"$'\t'"${apps[i]}"$'\n'

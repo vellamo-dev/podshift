@@ -30,6 +30,7 @@ health-check-quadlet-dirs() {
     load-podshift-conf-main
     missing=""
     unset_vars=""
+    # Each Quadlet directory variable: record it if unset, or its path if the directory is missing
     for var in PODSHIFT_QUADLET_VALIDATION_QUEUE_DIR PODSHIFT_QUADLET_SOURCE_DIR PODSHIFT_QUADLET_STAGING_DIR \
         PODSHIFT_QUADLET_REJECTED_DIR PODSHIFT_QUADLET_FAILED_DIR PODSHIFT_QUADLET_INSTALLED_BACKUP_DIR; do
         dir="${!var:-}"

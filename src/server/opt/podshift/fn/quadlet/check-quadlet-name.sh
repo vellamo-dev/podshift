@@ -35,6 +35,7 @@ check-quadlet-name() {
     stem="${name%.*}"
     extension="${name##*.}"
 
+    # Each reserved ending such as -pod or -volume: fail if the stem ends with it
     for ending in -pod -network -volume -image -build; do
         if [[ "${stem}" == *"${ending}" ]]; then
             echo "${name}: the name must not end with ${ending}"

@@ -36,6 +36,7 @@ cockpit-inspect-image-fallback() {
     resolved="$(cockpit-inspect-image-ref "${list}" "${ref}")" || return 1
     id="${resolved%%$'\t'*}"
     tag="${resolved#*$'\t'}"
+    # Each alternative id or tag: inspect that image and return its JSON if it works
     for candidate in "${id}" "${tag}"; do
         [[ -n "${candidate}" && "${candidate}" != "${ref}" ]] || continue
         if raw="$(cockpit-inspect-podman image inspect -- "${candidate}" 2>/dev/null)"; then

@@ -36,7 +36,9 @@ start-quadlet() {
 
     mapfile -t files < <(find "${item}" -type f | LC_ALL=C sort)
 
+    # First pods, then containers: queue a systemd start for each matching Quadlet
     for extension in pod container; do
+        # Each file of this extension: queue a start of its unit, unless a container uses a pod
         for file in "${files[@]}"; do
             name="$(basename "${file}")"
             [[ "${name}" == *".${extension}" ]] || continue

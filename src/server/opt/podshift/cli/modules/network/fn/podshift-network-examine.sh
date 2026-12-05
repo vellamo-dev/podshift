@@ -56,6 +56,7 @@ podshift-network-examine() {
     esac
     if [[ -n "${ips}" ]]; then
         n=1
+        # Each detected IP line: print it as TSV_NW1, TSV_NW2, and so on
         while IFS= read -r line; do
             [[ -n "${line}" ]] || continue
             echo "  TSV_NW${n}    ${line}"

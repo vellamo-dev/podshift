@@ -46,6 +46,7 @@ cockpit-module-overview-config() {
         fi
     }
     _overview_config_put tsv_env "${TSV_ENV-}" || return 1
+    # Each TSV_NW1 to TSV_NW8 slot: store its text in the overview values
     for i in 1 2 3 4 5 6 7 8; do
         var="TSV_NW${i}"
         text="${!var-}"

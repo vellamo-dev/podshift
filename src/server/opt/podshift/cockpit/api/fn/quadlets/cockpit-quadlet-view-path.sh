@@ -40,6 +40,7 @@ cockpit-quadlet-view-path() {
         *) return 1 ;;
     esac
     printf '%s\n' "${kind}"
+    # While the directory path ends with a slash: strip that trailing slash
     while [[ "${dir}" == */ && "${dir}" != "/" ]]; do
         dir="${dir%/}"
     done
@@ -48,6 +49,7 @@ cockpit-quadlet-view-path() {
     rest="${path:1}"
     IFS='/' read -r -a segments <<< "${rest}"
     [[ "${rest}" != */ ]] || return 2
+    # Each path segment under the Quadlet dir: reject empty, dot or parent segments
     for segment in "${segments[@]}"; do
         case "${segment}" in
             ""|.|..) return 2 ;;

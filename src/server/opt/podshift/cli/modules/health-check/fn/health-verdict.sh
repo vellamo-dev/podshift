@@ -27,6 +27,7 @@ health-verdict() {
     skipped=0
     notes=0
 
+    # Each TSV health-check result: count passed, issues, warnings, notes, skipped and errors
     while IFS=$'\t' read -r group id title status detail; do
         # An empty line is not a result.
         [[ -n "${group}${id}${title}${status}${detail}" ]] || continue

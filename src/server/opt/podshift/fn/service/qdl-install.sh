@@ -74,6 +74,7 @@ podshift-qdl-install() {
     declare -F set-drop-id >/dev/null || source "${DIR_CC70FC6018EB}/../quadlet/set-drop-id.sh"
     # shellcheck source=../utils/new-uuid7.sh
     declare -F new-uuid7 >/dev/null || source "${DIR_CC70FC6018EB}/../utils/new-uuid7.sh"
+    # Each staged install item: resolve its drop ID and run the install
     for item in "${items[@]}"; do
         # The history name is the dropped name: a bundle folder app.qdl-bundle was app.zip.
         history_name="$(get-original-name "${item}")"
@@ -82,6 +83,7 @@ podshift-qdl-install() {
             # Placed here by hand: every file gets the new ID. The list is read first, as
             # set-drop-id writes a temp file next to each file.
             mapfile -t files < <(find "${item}" -maxdepth 1 -type f | LC_ALL=C sort)
+            # Each file of a hand-placed item: write the new drop ID onto the file
             for file in "${files[@]}"; do
                 set-drop-id "${file}" "${id}" || logger -t podshift-qdl-install -p warn "could not set the drop ID on $(basename "${file}")"
             done

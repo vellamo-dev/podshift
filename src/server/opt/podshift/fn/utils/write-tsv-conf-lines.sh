@@ -38,6 +38,7 @@ write-tsv-conf-lines() {
     esc="'\\''"
     [[ -e "${file}" ]] || return 0
     [[ -f "${file}" && -r "${file}" ]] || return 1
+    # Each conf line: reprint a parsed KEY='VALUE', skip the replaced key, or drop a bad line
     while IFS= read -r line || [[ -n "${line}" ]]; do
         rc=0
         parse-tsv-conf-line "${line}" tsv_key tsv_value || rc=$?

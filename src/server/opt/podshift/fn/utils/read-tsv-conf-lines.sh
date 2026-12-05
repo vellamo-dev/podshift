@@ -28,6 +28,7 @@ read-tsv-conf-lines() {
     declare -F parse-tsv-conf-line >/dev/null || source "${DIR_9C4DFA8FEF49}/parse-tsv-conf-line.sh"
     file="${1-}"
     [[ -n "${file}" && -f "${file}" && -r "${file}" ]] || return 1
+    # Each line of the conf file: export KEY=VALUE when the line parses
     while IFS= read -r line || [[ -n "${line}" ]]; do
         if parse-tsv-conf-line "${line}" tsv_key tsv_value; then
             printf -v "${tsv_key}" '%s' "${tsv_value}"

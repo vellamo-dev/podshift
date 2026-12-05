@@ -28,6 +28,7 @@ cockpit-units-info() {
     units=("${@:2}")
     (( ${#units[@]} > 0 )) || return 0
     out="$("${runner}" show -p ActiveState -p LoadState -p SourcePath -p FragmentPath -- "${units[@]}" 2>/dev/null)" || out=""
+    # Pass 1 then 2: parse the bulk systemctl show, or show each unit on its own
     for i in 1 2; do
         states=()
         loads=()
@@ -38,6 +39,7 @@ cockpit-units-info() {
         load=""
         source=""
         fragment=""
+        # Each line of systemctl show: collect ActiveState, LoadState and the unit file
         while IFS= read -r line; do
             case "${line}" in
                 "")
@@ -64,11 +66,13 @@ cockpit-units-info() {
         (( n != ${#units[@]} )) || break
         # The second pass reads each unit on its own; "-" keeps a block for a unit that gave nothing.
         out=""
+        # Each unit: run systemctl show on its own and append a blank-separated block
         for unit in "${units[@]}"; do
             one="$("${runner}" show -p ActiveState -p LoadState -p SourcePath -p FragmentPath -- "${unit}" 2>/dev/null)" || one=""
             out+="${one:--}"$'\n\n'
         done
     done
+    # Each unit in the original order: print unit, state, load state and file as TSV
     for (( i = 0; i < ${#units[@]}; i++ )); do
         printf '%s\t%s\t%s\t%s\n' "${units[i]}" "${states[i]-}" "${loads[i]-}" "${files[i]-}"
     done

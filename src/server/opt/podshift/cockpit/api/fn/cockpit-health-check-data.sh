@@ -39,6 +39,7 @@ cockpit-health-check-data() {
 
     titles_json="{}"
     if [[ -f "${groups_conf}" ]]; then
+        # Each group=title line in groups.conf: add that group title to the JSON map
         while IFS='=' read -r group title || [[ -n "${group}" ]]; do
             [[ "${group}" == \#* || -z "${group}" ]] && continue
             titles_json="$(jq -c -n --argjson titles "${titles_json}" --arg key "${group}" --arg value "${title}" '$titles + {($key): $value}')" || return 1
@@ -59,6 +60,7 @@ cockpit-health-check-data() {
             '$groups[0] + [{id:$id, label:$label, rows:$rows[0]}]')" || return 1
     }
 
+    # Each TSV health-check row: flush the previous group and append this row
     while IFS=$'\t' read -r group id title status detail fix || [[ -n "${group}${id}${title}${status}${detail}" ]]; do
         [[ -n "${group}${id}${title}${status}${detail}" ]] || continue
         if [[ -n "${prev_group}" && "${group}" != "${prev_group}" ]]; then

@@ -57,6 +57,7 @@ cockpit-images-list-sources() {
     fi
     tsv=""
     i=0
+    # Each TSV unit-info row: append image ref, unit, state, display path and app
     while IFS= read -r info; do
         info="${info#*$'\t'}"
         state="${info%%$'\t'*}"

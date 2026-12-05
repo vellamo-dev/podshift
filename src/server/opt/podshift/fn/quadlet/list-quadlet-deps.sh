@@ -33,6 +33,7 @@ list-quadlet-deps() {
     [[ -f "${file}" && -r "${file}" ]] || return 1
     refs=()
     continued=""
+    # Each Quadlet line: collect Network, Pod, Image, Volume, Mount and Secret references
     while IFS= read -r line || [[ -n "${line}" ]]; do
         line="${line#"${line%%[![:space:]]*}"}"
         line="${line%"${line##*[![:space:]]}"}"
@@ -66,6 +67,7 @@ list-quadlet-deps() {
             Mount)
                 mount_type=""
                 IFS=',' read -r -a fields <<< "${value}"
+                # Each comma-separated Mount field: take the source path and the mount type
                 for field in "${fields[@]}"; do
                     case "${field}" in
                         source=*|src=*) ref="${field#*=}" ;;

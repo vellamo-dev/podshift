@@ -33,6 +33,7 @@ cockpit-read-request() {
     head -c $((max_bytes + 1)) <&0 >"${tmp}" 2>/dev/null &
     pid=$!
     start="${SECONDS}"
+    # Until the reader pid exits: wait, then kill it if the deadline has passed
     while kill -0 "${pid}" 2>/dev/null; do
         if (( SECONDS - start >= wait_seconds )); then
             kill -TERM "${pid}" 2>/dev/null || true

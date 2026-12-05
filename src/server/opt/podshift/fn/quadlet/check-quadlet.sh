@@ -54,6 +54,7 @@ check-quadlet() {
 
     # shellcheck source=./check-quadlet-section.sh
     declare -F check-quadlet-section >/dev/null || source "${DIR_DA62C4D7A7A0}/check-quadlet-section.sh"
+    # Each non-comment pattern line: check that the Quadlet has the named section and keys
     while IFS= read -r line || [[ -n "${line}" ]]; do
         [[ "${line}" == "#"* ]] && continue
         read -r -a words <<< "${line}"

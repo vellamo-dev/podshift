@@ -38,6 +38,7 @@ get-drop-id() {
     elif [[ -f "${path}" ]]; then
         id="$(sed -n 's/^# podshift-drop-id: \([0-9a-f-]*\).*$/\1/p' "${path}" 2>/dev/null | head -n 1)"
     elif [[ -d "${path}" ]]; then
+        # Each file in the item directory, in name order: use the first valid drop ID found
         while IFS= read -r file; do
             id="$(get-drop-id "${file}")" && break
             id=""

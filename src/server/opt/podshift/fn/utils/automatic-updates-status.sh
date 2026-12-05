@@ -36,6 +36,7 @@ automatic-updates-status() {
     default_conf="${PODSHIFT_AUTOMATIC_CONF_DEFAULT:-/usr/share/dnf5/dnf5-plugins/automatic.conf}"
     apply_updates=""
     upgrade_type=""
+    # First the site conf, then the packaged default: read apply_updates and upgrade_type
     for file in "${conf}" "${default_conf}"; do
         if [[ -f "${file}" ]]; then
             if [[ -z "${apply_updates}" ]]; then

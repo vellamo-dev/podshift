@@ -65,6 +65,7 @@ remove-item() {
     [[ -z "${listed}" ]] || mapfile -t files <<<"${listed}"
     names=()
     units=()
+    # Each Quadlet file of the item: collect its basename and systemd unit name
     for file in "${files[@]}"; do
         names+=("${file##*/}")
         unit="$(get-quadlet-unit-name "${file}")" && units+=("${unit}")
@@ -78,11 +79,13 @@ remove-item() {
         echo "${line}"
         return 3
     fi
+    # Each Quadlet file of the item: for a network or volume, list containers that still use it
     for file in "${files[@]}"; do
         name="${file##*/}"
         stem="${name%.*}"
         extension="${name##*.}"
         [[ "${extension}" == "network" || "${extension}" == "volume" ]] || continue
+        # Each container using that network or volume: fail if its unit is not being removed
         while IFS=$'\t' read -r name unit; do
             [[ -n "${name}" ]] || continue
             [[ " ${units[*]} " == *" ${unit} "* ]] && continue
@@ -97,6 +100,7 @@ remove-item() {
 
     # Stop the units, the users first.
     for extension in container kube pod image build volume network; do
+        # Each Quadlet file of this extension: stop its systemd user unit, then go on
         for file in "${files[@]}"; do
             [[ "${file}" == *".${extension}" ]] || continue
             unit="$(get-quadlet-unit-name "${file}")" || continue
@@ -137,6 +141,7 @@ remove-item() {
             logger -t podshift-qdl-remove -p warn "failed to remove leftover containers of ${unit}"
         fi
     done
+    # Each pod, network or volume file: remove the leftover Podman resource when allowed
     for file in "${files[@]}"; do
         name="${file##*/}"
         stem="${name%.*}"

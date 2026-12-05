@@ -24,6 +24,7 @@ podshift-network-set-device-menu() {
     detected="$(nw-device)"
     # shellcheck source=../../../../fn/network/nw-list-devices.sh
     declare -F nw-list-devices >/dev/null || source "${DIR_8116CD32AF9C}/../../../../fn/network/nw-list-devices.sh"
+    # Each device from nw-list-devices: add it to the menu list
     while IFS= read -r dev; do
         devices+=("${dev}")
     done < <(nw-list-devices)
@@ -34,6 +35,7 @@ podshift-network-set-device-menu() {
     fi
 
     echo "Available devices:"
+    # Each listed device: print a numbered row, marking the detected current one
     for i in "${!devices[@]}"; do
         dev="${devices[$i]}"
         if [[ "${dev}" == "${detected}" ]]; then

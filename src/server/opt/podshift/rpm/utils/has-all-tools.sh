@@ -15,6 +15,7 @@
 # @exitcode: 0 if all tools are on PATH, 1 otherwise.
 has-all-tools() {
     local tool
+    # Each required tool name: return failure as soon as one is missing from PATH
     for tool in "$@"; do
         command -v "${tool}" >/dev/null 2>&1 || return 1
     done

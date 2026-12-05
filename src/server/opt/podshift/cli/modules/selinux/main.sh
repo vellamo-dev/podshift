@@ -43,6 +43,7 @@ podshift-selinux-enforce() {
     local force arg mode config answer b n rc
     force=0
 
+    # Each argument: accept --force, or reject anything else
     for arg in "$@"; do
         case "${arg}" in
             --force) force=1 ;;

@@ -21,6 +21,7 @@ podshift-network-print() {
     # shellcheck source=../../../../fn/load-podshift-conf-nw.sh
     declare -F load-podshift-conf-nw >/dev/null || source "${DIR_1C85D209A4DE}/../../../../fn/load-podshift-conf-nw.sh"
     load-podshift-conf-nw
+    # Each TSV_NW1 to TSV_NW8 slot: print KEY=VALUE when that variable is set
     for (( i = 1; i <= 8; i++ )); do
         var_name="TSV_NW${i}"
         var_value="${!var_name}"

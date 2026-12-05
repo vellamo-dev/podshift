@@ -25,6 +25,7 @@ cockpit-networks-unit-networks() {
     local -a words seen
     text="${1-}"
     seen=()
+    # Each unit file line: keep Exec= lines and split the command into words
     while IFS= read -r line || [[ -n "${line}" ]]; do
         line="${line%$'\r'}"
         line="${line#"${line%%[![:space:]]*}"}"
@@ -33,6 +34,7 @@ cockpit-networks-unit-networks() {
         read -r -a words <<< "${cmd}"
         n="${#words[@]}"
         found=-1
+        # Each command word: find a podman network create and note the next arguments
         for ((i = 0; i + 2 < n; i++)); do
             word="${words[i]}"
             word="${word#[-@:+!]}"
@@ -45,6 +47,7 @@ cockpit-networks-unit-networks() {
         [[ "${found}" -ge 0 ]] || continue
         skip=0
         name=""
+        # Each argument after network create: skip flags and take the network name
         for ((i = found; i < n; i++)); do
             word="${words[i]}"
             if [[ "${skip}" -eq 1 ]]; then

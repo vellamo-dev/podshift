@@ -72,6 +72,7 @@ podshift-drop-process() {
     mapfile -t files < <(find "${drop_dir}" -mindepth 1 -maxdepth 1 \( -type f -o -type d \) | sort)
     now="$(date +%s)"
 
+    # Each entry in the drop directory: skip if settling, else queue an accepted file or refuse it
     for file in "${files[@]}"; do
         name="${file##*/}"
         # A file can vanish between find and stat; skip it, the others still go on.

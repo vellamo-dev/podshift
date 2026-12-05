@@ -127,6 +127,7 @@ process-bundle() {
     # Every file of the bundle gets the drop ID of the bundle.
     if [[ -n "${id}" ]]; then
         mapfile -d "" -t entries < <(find "${tmp_dir}" -type f -print0)
+        # Each unpacked bundle entry: write the drop ID onto the file
         for entry in "${entries[@]}"; do
             set-drop-id "${entry}" "${id}" || logger -t podshift-qdl-validate -p warn "${zip_name}.zip: could not set the drop ID on $(basename "${entry}")"
         done
@@ -136,6 +137,7 @@ process-bundle() {
     # shellcheck source=./check-quadlet.sh
     declare -F check-quadlet >/dev/null || source "${DIR_80FAA91926EE}/check-quadlet.sh"
     reason=""
+    # Each file in the unpacked bundle, in name order: check it is a valid Quadlet
     while IFS= read -r -d '' entry; do
         if ! reason="$(check-quadlet "${entry}")"; then
             break
@@ -165,6 +167,7 @@ process-bundle() {
     if (( status == 0 )); then
         # shellcheck source=./check-quadlet-install.sh
         declare -F check-quadlet-install >/dev/null || source "${DIR_80FAA91926EE}/check-quadlet-install.sh"
+        # Each file in the unpacked bundle, in name order: check it can be installed
         while IFS= read -r -d '' entry; do
             if ! reason="$(check-quadlet-install "${entry}" "${quadlets_dir}" "${source_dir}" "${tmp_dir}")"; then
                 status=1
@@ -197,6 +200,7 @@ process-bundle() {
     # Install each extracted quadlet into the bundle directory (flattened).
     # shellcheck source=./install-file.sh
     declare -F install-file >/dev/null || source "${DIR_80FAA91926EE}/install-file.sh"
+    # Each file in the unpacked bundle: install it into the bundle directory
     while IFS= read -r -d '' entry; do
         install-file "${entry}" "${bundle_dir}"
     done < <(find "${tmp_dir}" -type f -print0)

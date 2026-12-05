@@ -17,7 +17,9 @@ health-run-live-spinner() {
     local title spinner j
     title="${1}"
     spinner='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
+    # Until this spinner is stopped: keep cycling the spinner beside the check title
     while true; do
+        # Each character of the spinner string: print it with the title, then pause briefly
         for ((j = 0; j < ${#spinner}; j++)); do
             printf '\r\033[K        %s %s' "${spinner:j:1}" "${title}"
             sleep 0.1

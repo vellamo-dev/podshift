@@ -74,6 +74,7 @@ podshift-health-check() {
     declare -F paint >/dev/null || source "${DIR_7A3F9C1E5B8D}/../../../fn/utils/paint.sh"
     out_file="$(mktemp)"
     prev_group=""
+    # Each health-check script under checks/*/: run it and append a TSV result line
     for script in "${DIR_7A3F9C1E5B8D}/checks"/*/*.sh; do
         [[ -f "${script}" ]] || continue
         group="$(basename "$(dirname "${script}")")"

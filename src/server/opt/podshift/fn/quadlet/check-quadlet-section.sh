@@ -42,6 +42,7 @@ check-quadlet-section() {
     fi
     present="$(get-quadlet-ini "${file}" "${section}")"
     missing=""
+    # Each required key: append it when that key is missing from the section
     for key in "${keys[@]}"; do
         grep -Fxq -- "${key}" <<< "${present}" || missing+="${missing:+, }${key}"
     done

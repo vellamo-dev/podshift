@@ -29,6 +29,7 @@ cockpit-volumes-quadlet-name() {
     [[ -n "${base}" ]] || return 1
     section=""
     name=""
+    # Each Quadlet line: take VolumeName from the [Volume] section
     while IFS= read -r line || [[ -n "${line}" ]]; do
         line="${line%$'\r'}"
         line="${line#"${line%%[![:space:]]*}"}"
