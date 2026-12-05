@@ -280,7 +280,25 @@ A fresh server is safe from the first boot, with no long checklist. Each protect
 - [NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy](https://csrc.nist.gov/pubs/sp/800/41/r1/final)
 - [Securing IoT Devices using Geographic and Continuous Login Blocking: A Honeypot Study (KTH, 2020)](https://www.scitepress.org/PublishedPapers/2020/89547/89547.pdf)
 
+### Automatic security updates
+
+**In plain words:** The server applies security updates on its own, so known holes are closed without you logging in to patch. Ordinary package updates stay in your hands. The server is not rebooted automatically.
+
+**What you gain:**
+- Security fixes land even if you are away.
+- Everyday package updates are not applied in the background, so day-to-day behaviour stays predictable.
+- You choose when to reboot, if a fix needs one.
+
+**When it's not enough:** A pending reboot still needs you to restart the server. The health check tells you. Automatic updates do not replace a full update when you want newer features.
+
+**For the technical reader:** `dnf5-plugin-automatic` (provides `dnf-automatic`) with `/etc/dnf/automatic.conf` set to `upgrade_type = security` and `apply_updates = yes`, and `dnf5-automatic.timer` enabled. The timer keeps its default schedule. A desktop install does not change this. An existing `/etc/dnf/automatic.conf` is not overwritten.
+
+**Read more:**
+
+- [dnf5-automatic(8)](https://dnf5.readthedocs.io/en/latest/dnf5_plugins/automatic.8.html)
+
 ### Web ports for apps without root
+
 
 **In plain words:** In a typical app, only the front door, the web server, faces the internet, on the familiar ports 80 and 443. The database and everything else stay on a private network that only the app's own containers can reach. PodShift lets that front door use the normal ports without admin rights.
 

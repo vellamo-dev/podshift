@@ -1,5 +1,6 @@
 #!/bin/sh
 # Fake systemctl. is-active answers from STUB_DOCKER, STUB_NM_ACTIVE (default 1) and STUB_NETWORKD_ACTIVE.
+# is-enabled for dnf5-automatic.timer answers from STUB_AUTOMATIC_TIMER (default 0).
 case "$1" in
     get-default) echo "${STUB_TARGET:-multi-user.target}" ;;
     is-active)
@@ -10,4 +11,12 @@ case "$1" in
             systemd-networkd) [ "${STUB_NETWORKD_ACTIVE:-0}" = "1" ] && exit 0 ;;
         esac
         exit 3 ;;
+    is-enabled)
+        for last; do :; done
+        case "${last}" in
+            dnf5-automatic.timer|dnf-automatic.timer)
+                [ "${STUB_AUTOMATIC_TIMER:-0}" = "1" ] && exit 0
+                ;;
+        esac
+        exit 1 ;;
 esac

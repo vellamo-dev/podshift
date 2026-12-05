@@ -4,9 +4,9 @@ How to install and use PodShift.
 
 ## Installation
 
-A server install is the default. It hardens the computer: it enables the firewall and fail2ban, and sets SSH to key-only login.
+A server install is the default. It hardens the computer: it enables the firewall, fail2ban and automatic security updates, and sets SSH to key-only login.
 
-A desktop install is for trying PodShift on your own computer. It leaves the firewall, fail2ban and SSH login rules as they are, so your computer keeps working the way you set it up. Everything else, including the SSH ports, is the same as on a server.
+A desktop install is for trying PodShift on your own computer. It leaves the firewall, fail2ban, automatic updates and SSH login rules as they are, so your computer keeps working the way you set it up. Everything else, including the SSH ports, is the same as on a server.
 
 For a desktop install, create `/etc/podshift-desktop` before you install the package.
 

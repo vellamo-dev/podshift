@@ -65,6 +65,10 @@ podshift-rpm-do-posttrans() {
     source "${rpm_dir}/posttrans/enable-fail2ban.sh"
     enable-fail2ban
 
+    # Enable automatic security updates
+    source "${rpm_dir}/posttrans/enable-automatic-updates.sh"
+    enable-automatic-updates
+
     # Enable and start PCP metrics
     source "${rpm_dir}/posttrans/enable-pcp.sh"
     enable-pcp

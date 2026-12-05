@@ -12,7 +12,7 @@ setup() {
     SCRIPT="${repo}/utils/portable/precheck.sh"
     source "${HERE}/precheck-make-root.sh"
     ROOT="${BATS_TEST_TMPDIR}/root"
-    unset STUB_UID STUB_RPM STUB_DNF_PODMAN STUB_DNF_PODSHIFT STUB_DNF_INSTALL STUB_SELINUX STUB_TARGET STUB_DOCKER STUB_PORTS STUB_NET STUB_BASH_VERSION STUB_ROUTE STUB_ROUTE6 STUB_IPV4 STUB_IPV6 STUB_NM_CONN STUB_NM_METHOD STUB_NM_ACTIVE STUB_NETWORKD_ACTIVE STUB_RPM_IDENTITY STUB_CLOUD_NAME STUB_CLOUD_ZONE STUB_CLOUD_FAIL SUDO_USER
+    unset STUB_UID STUB_RPM STUB_AUTOMATIC_TIMER STUB_DNF_PODMAN STUB_DNF_PODSHIFT STUB_DNF_INSTALL STUB_SELINUX STUB_TARGET STUB_DOCKER STUB_PORTS STUB_NET STUB_BASH_VERSION STUB_ROUTE STUB_ROUTE6 STUB_IPV4 STUB_IPV6 STUB_NM_CONN STUB_NM_METHOD STUB_NM_ACTIVE STUB_NETWORKD_ACTIVE STUB_RPM_IDENTITY STUB_CLOUD_NAME STUB_CLOUD_ZONE STUB_CLOUD_FAIL SUDO_USER
     export STUB_USER=ivor
 }
 
@@ -772,6 +772,74 @@ run_without_cloud_init() {
     head -c 20000 "${SCRIPT}" >"${BATS_TEST_TMPDIR}/cut.sh"
     run bash "${BATS_TEST_TMPDIR}/cut.sh"
     [[ "${output}" != *"PodShift precheck"* ]]
+}
+
+
+write_automatic_conf() {
+    mkdir -p "${ROOT}/etc/dnf" "${ROOT}/usr/share/dnf5/dnf5-plugins"
+    printf '%s\n' '[commands]' "upgrade_type = $1" "apply_updates = $2" >"${ROOT}/etc/dnf/automatic.conf"
+}
+
+@test "Automatic updates: missing package is a note, not a warning" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"ℹ Automatic security updates [not installed]"* ]]
+    [[ "${output}" == *"The server install will switch it on."* ]]
+    [[ "${output}" == *"Result: Ready (exit 0)"* ]]
+}
+
+@test "Automatic updates: timer off is a note, not a warning" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    export STUB_RPM="dnf-automatic=1.0-1.fc45" STUB_AUTOMATIC_TIMER=0
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"ℹ Automatic security updates [timer not enabled]"* ]]
+    [[ "${output}" == *"The server install will switch it on."* ]]
+}
+
+@test "Automatic updates: security is OK" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    export STUB_RPM="dnf-automatic=1.0-1.fc45" STUB_AUTOMATIC_TIMER=1
+    write_automatic_conf security yes
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"✔ Automatic security updates [security]"* ]]
+}
+
+@test "Automatic updates: all updates is OK" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    export STUB_RPM="dnf-automatic=1.0-1.fc45" STUB_AUTOMATIC_TIMER=1
+    write_automatic_conf default yes
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"✔ Automatic security updates [all updates]"* ]]
+}
+
+@test "Automatic updates: download only is a note, not a warning" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    export STUB_RPM="dnf-automatic=1.0-1.fc45" STUB_AUTOMATIC_TIMER=1
+    write_automatic_conf security no
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"ℹ Automatic security updates [download only]"* ]]
+    [[ "${output}" == *"The server install will switch it on."* ]]
+}
+
+@test "Automatic updates: desktop install notes that it leaves them as they are" {
+    precheck-make-root "${ROOT}" fedora 45 server "Fedora Linux"
+    touch "${ROOT}/etc/podshift-desktop"
+    run_check
+    echo "${output}"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"ℹ Automatic security updates [not installed]"* ]]
+    [[ "${output}" == *"A desktop install leaves automatic updates as they are."* ]]
+    [[ "${output}" != *"The server install will switch it on."* ]]
 }
 
 @test "PC_REQUIRES lists the Requires packages of podshift.spec in the same order" {

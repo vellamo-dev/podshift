@@ -48,7 +48,7 @@ pc_init() {
     # This script itself.
     PC_SELF_MIN_BASH="3.2"
     # Keep in sync with Requires in podshift.spec, in the same order (precheck-unit checks it).
-    PC_REQUIRES="podman NetworkManager firewalld openssh-server shadow-utils policycoreutils-python-utils fail2ban jq unzip cockpit cockpit-podman cockpit-selinux cockpit-files pcp python3-pcp tree nano less glow"
+    PC_REQUIRES="podman NetworkManager firewalld openssh-server shadow-utils policycoreutils-python-utils fail2ban dnf5-plugin-automatic jq unzip cockpit cockpit-podman cockpit-selinux cockpit-files pcp python3-pcp tree nano less glow"
     # docs/usage.md: sudo dnf copr enable -y vellamo/podshift
     PC_COPR="vellamo/podshift"
     PC_COPR_REPO_ID="copr:copr.fedorainfracloud.org:vellamo:podshift"
@@ -1161,11 +1161,97 @@ pc_ports_in_use() {
     printf '%s' "${used}"
 }
 
+
+# Keep in sync with automatic-updates-status in src/server/opt/podshift/fn/utils/automatic-updates-status.sh
+# @description: Prints the automatic updates state: missing, timer-off, security, all or download.
+# @stdout: one state word.
+# @exitcode: 0 always.
+pc_automatic_updates_status() {
+    local conf default_conf apply_updates upgrade_type file got
+    if ! pc_has rpm || ! rpm -q --whatprovides dnf-automatic >/dev/null 2>&1; then
+        printf 'missing\n'
+        return 0
+    fi
+    if ! pc_has systemctl || ! systemctl is-enabled --quiet dnf5-automatic.timer 2>/dev/null; then
+        printf 'timer-off\n'
+        return 0
+    fi
+    conf="$(pc_path /etc/dnf/automatic.conf)"
+    default_conf="$(pc_path /usr/share/dnf5/dnf5-plugins/automatic.conf)"
+    apply_updates=""
+    upgrade_type=""
+    for file in "${conf}" "${default_conf}"; do
+        if [ -f "${file}" ]; then
+            if [ -z "${apply_updates}" ]; then
+                got="$(awk -F= '
+                    /^[[:space:]]*[#;]/ { next }
+                    /^[[:space:]]*$/ { next }
+                    /^[[:space:]]*\[/ {
+                        s = $0
+                        sub(/^[[:space:]]+/, "", s)
+                        sub(/[[:space:]]+$/, "", s)
+                        sect = s
+                        next
+                    }
+                    sect == "[commands]" {
+                        k = $1
+                        sub(/^[[:space:]]+/, "", k)
+                        sub(/[[:space:]]+$/, "", k)
+                        v = substr($0, index($0, "=") + 1)
+                        sub(/^[[:space:]]+/, "", v)
+                        sub(/[[:space:]]+$/, "", v)
+                        if (k == "apply_updates") { print v; exit }
+                    }
+                ' "${file}")"
+                apply_updates="${got}"
+            fi
+            if [ -z "${upgrade_type}" ]; then
+                got="$(awk -F= '
+                    /^[[:space:]]*[#;]/ { next }
+                    /^[[:space:]]*$/ { next }
+                    /^[[:space:]]*\[/ {
+                        s = $0
+                        sub(/^[[:space:]]+/, "", s)
+                        sub(/[[:space:]]+$/, "", s)
+                        sect = s
+                        next
+                    }
+                    sect == "[commands]" {
+                        k = $1
+                        sub(/^[[:space:]]+/, "", k)
+                        sub(/[[:space:]]+$/, "", k)
+                        v = substr($0, index($0, "=") + 1)
+                        sub(/^[[:space:]]+/, "", v)
+                        sub(/[[:space:]]+$/, "", v)
+                        if (k == "upgrade_type") { print v; exit }
+                    }
+                ' "${file}")"
+                upgrade_type="${got}"
+            fi
+        fi
+        [ -n "${apply_updates}" ] && [ -n "${upgrade_type}" ] && break
+    done
+    apply_updates="$(printf '%s' "${apply_updates}" | tr 'A-Z' 'a-z')"
+    upgrade_type="$(printf '%s' "${upgrade_type}" | tr 'A-Z' 'a-z')"
+    [ -n "${apply_updates}" ] || apply_updates="no"
+    [ -n "${upgrade_type}" ] || upgrade_type="default"
+    if [ "${apply_updates}" != "yes" ]; then
+        printf 'download\n'
+        return 0
+    fi
+    if [ "${upgrade_type}" = "security" ]; then
+        printf 'security\n'
+        return 0
+    fi
+    printf 'all\n'
+    return 0
+}
+
 # @description: Runs the Checking security and clashes section: SELinux, Docker, ports, users, UID and SSH key.
 # @stdout: the section with its check lines and Verdict, or nothing in JSON mode.
 # @exitcode: 0 always, since this section only gives warnings.
 pc_check_clashes() {
-    local docker ports users n name home user who why
+    local docker ports users n name home user who why state note
     pc_section "Checking security and clashes"
     why="PodShift relies on SELinux to keep containers apart from the server and from each other.
 Fedora has it enforcing by default."
@@ -1240,6 +1326,29 @@ or password logins over SSH stop working."
     if [ "${SYS_CI_USER_DATA}" = "true" ]; then
         pc_result info "Cloud-init user data" "present" "This server has cloud-init user data, which runs again when the server is rebuilt."
     fi
+    # Automatic security updates: never a blocker. Keep in sync with automatic-updates-status.
+    state="$(pc_automatic_updates_status)"
+    case "${state}" in
+        security)
+            pc_result ok "Automatic security updates" "security"
+            ;;
+        all)
+            pc_result ok "Automatic security updates" "all updates"
+            ;;
+        *)
+            case "${state}" in
+                missing) note="not installed" ;;
+                timer-off) note="timer not enabled" ;;
+                download) note="download only" ;;
+                *) note="${state:-unknown}" ;;
+            esac
+            if [ "${SYS_INSTALL_TYPE}" = "desktop" ]; then
+                pc_result info "Automatic security updates" "${note}" "A desktop install leaves automatic updates as they are."
+            else
+                pc_result info "Automatic security updates" "${note}" "The server install will switch it on."
+            fi
+            ;;
+    esac
     pc_section_end
 }
 

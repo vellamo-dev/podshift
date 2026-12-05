@@ -8,6 +8,7 @@ Post-transaction steps, applied in this order.
 | FWD | `enable-configure-firewalld` | Enables and configures the firewall |
 | SEL | `update-selinux` | Imports the SELinux port definitions |
 | F2B | `enable-fail2ban` | Enables and starts fail2ban |
+| ASU | `enable-automatic-updates` | Enables automatic security updates (dnf5-plugin-automatic, security only) |
 | PCP | `enable-pcp` | Enables and starts PCP metrics (pmcd and pmlogger) and Cockpit (cockpit.socket) |
 | PRF | `install-rootless-profile` | Creates the shell profiles for the podshift user |
 | PAF | `install-rootless-podman-auth-file` | Creates the Podman auth file and auto-update service override |

@@ -97,6 +97,7 @@ If `ip` is missing, the route check is a warning. If `nmcli` is missing, the met
 - UID 300 is free for the `podshift` user.
 - For a server install: your user has an SSH key in `~/.ssh/authorized_keys`, because SSH becomes key-only.
 - A note, not a warning, when cloud-init user data is present: it runs again when the server is rebuilt.
+- Automatic security updates: on (security or all updates) is OK. Otherwise a note, not a warning: the server install will switch them on. A desktop install leaves them as they are.
 
 ## Read-only
 
@@ -106,11 +107,11 @@ The check only reads. It never installs anything, never enables a repository and
 
 The rest of PodShift follows one function per file. This script is the exception: it has to run on its own from a single download, so it has several functions in one file and sources nothing. It needs Bash 3.2 or newer and tools that Fedora ships, and checks every optional tool with `command -v`. All code is inside functions and the last line calls `main`, so a download that's cut off does nothing.
 
-When PodShift changes, keep these in sync at the top of the script (`pc_init`): the minimum Fedora version, the minimum Podman and Bash versions, the `Requires` list from `podshift.spec`, the Copr repo name, the desktop flag file, PodShift's ports and its default network connection (`runtime.conf`).
+When PodShift changes, keep these in sync at the top of the script (`pc_init`): the minimum Fedora version, the minimum Podman and Bash versions, the `Requires` list from `podshift.spec`, the Copr repo name, the desktop flag file, PodShift's ports and its default network connection (`runtime.conf`). Keep `pc_automatic_updates_status` in sync with `automatic-updates-status` in `src/server/opt/podshift/fn/utils`.
 
 ## Testing
 
-For tests only, the environment variable `PRECHECK_ROOT` points the script at a folder that stands in for `/` when it reads files such as `/etc/os-release`, `/etc/passwd`, `/proc/meminfo`, `/proc/mounts`, `/run/ostree-booted`, `/etc/podshift-desktop`, `/sys/class/dmi/id` and the cloud-init files in `/etc/cloud`, `/run/cloud-init` and `/var/lib/cloud/instance`. Together with stub commands on `PATH` (`rpm`, `dnf`, `id`, `getenforce`, `systemctl`, `ss`, `curl`, `ip`, `nmcli`, `cloud-init`), this lets the checks run for any system without a VM:
+For tests only, the environment variable `PRECHECK_ROOT` points the script at a folder that stands in for `/` when it reads files such as `/etc/os-release`, `/etc/passwd`, `/proc/meminfo`, `/proc/mounts`, `/run/ostree-booted`, `/etc/podshift-desktop`, `/etc/dnf/automatic.conf`, `/usr/share/dnf5/dnf5-plugins/automatic.conf`, `/sys/class/dmi/id` and the cloud-init files in `/etc/cloud`, `/run/cloud-init` and `/var/lib/cloud/instance`. Together with stub commands on `PATH` (`rpm`, `dnf`, `id`, `getenforce`, `systemctl`, `ss`, `curl`, `ip`, `nmcli`, `cloud-init`), this lets the checks run for any system without a VM:
 
 ```bash
 PATH="src/test/cli/tests/precheck-unit/scripts/stubs:/usr/bin:/bin" PRECHECK_ROOT=/tmp/fake-fedora-45 bash utils/portable/precheck.sh --plain
